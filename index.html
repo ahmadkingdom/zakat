@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F5C4D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="زكاتي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>زكاتي</title>
+<style>
+:root{--bg:#F6F4EF;--card:#FFFFFF;--ink:#1D2A26;--muted:#6C7671;--line:#E5E1D8;--pri:#0F5C4D;--pri2:#17806B;--acc:#B8732E;--acc-soft:#F5E6D3;--adv:#2F6FB0;--adv-soft:#E3EDF8;--due:#B4372F;--due-soft:#F9E4E2;--ok:#17806B;--input:#FAF9F6;--shadow:0 1px 2px rgba(15,40,30,.06),0 4px 14px rgba(15,40,30,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0C1512;--card:#14201C;--ink:#E6EEEA;--muted:#93A39C;--line:#24352F;--pri:#1F8A73;--pri2:#2AA488;--acc:#D49554;--acc-soft:#3A2A18;--adv:#6FA8E6;--adv-soft:#16263A;--due:#F07A70;--due-soft:#3B1D1B;--ok:#4CC4A0;--input:#1A2925;--shadow:none}}
+:root[data-theme=dark]{--bg:#0C1512;--card:#14201C;--ink:#E6EEEA;--muted:#93A39C;--line:#24352F;--pri:#1F8A73;--pri2:#2AA488;--acc:#D49554;--acc-soft:#3A2A18;--adv:#6FA8E6;--adv-soft:#16263A;--due:#F07A70;--due-soft:#3B1D1B;--ok:#4CC4A0;--input:#1A2925;--shadow:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5;overflow-x:hidden}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+[hidden]{display:none!important}
+/* lock */
+#lock{position:fixed;inset:0;background:linear-gradient(160deg,#0F5C4D,#0A3F35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:60;padding:24px}
+#lock h1{margin:0;font-size:26px}#lock p{margin:0;opacity:.88;text-align:center;min-height:24px}
+.logo{width:72px;height:72px;border-radius:18px;background:#0F5C4D;border:2px solid #B8732E;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.dots{display:flex;gap:14px;direction:ltr}.dots span{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.8)}.dots span.on{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;direction:ltr;margin-top:6px}
+.pad button{height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:28px}
+.pad button:active{background:rgba(255,255,255,.28)}.pad .ghost{background:transparent;font-size:16px}
+.linkbtn{background:none;border:0;color:#F5E6D3;text-decoration:underline;font-size:14px;cursor:pointer}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* chrome */
+header.top{position:sticky;top:0;z-index:10;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,calc((100% - 720px)/2 + 16px)) 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header.top h2{margin:0;font-size:19px}
+header.top .hb{display:flex;gap:6px}
+header.top button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:14px 16px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:720px;background:var(--card);border-top:1px solid var(--line);border-inline:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs button{background:none;border:0;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);cursor:pointer}
+nav.tabs svg{width:24px;height:24px}nav.tabs button.on{color:var(--pri2);font-weight:600}
+/* cards */
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.hero{border:0;color:#fff;background:linear-gradient(150deg,var(--pri),#0A3F35)}
+.hero.adv{background:linear-gradient(150deg,#245C94,#1A4470)}
+.hero.due{background:linear-gradient(150deg,#A3332B,#7A231D)}
+.hero .lbl{opacity:.9;font-size:14px}.hero .big{font-size:34px;font-weight:800;margin:4px 0}
+.hero .sub{opacity:.85;font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--input);border-radius:12px;padding:10px 12px}.stat .k{font-size:12px;color:var(--muted)}.stat .v{font-weight:700;font-size:17px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.list li:last-child{border-bottom:0}
+.list .t{font-weight:600}.list .s{font-size:12.5px;color:var(--muted)}
+.list .grow{flex:1;min-width:0}.list .grow .t,.list .grow .s{overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:var(--input);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.chip.zakatable{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+.chip.exempt{background:var(--input)}
+.chip.deduct{background:var(--due-soft);color:var(--due);border-color:transparent}
+.chip.separate{background:var(--adv-soft);color:var(--adv);border-color:transparent}
+.chip.expected{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+.chip.hopeless{background:var(--input);color:var(--muted)}
+.chip.closed{background:var(--pri);color:#fff;border-color:transparent}
+.chip.draft{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--input);color:var(--ink);border:1px solid var(--line)}
+.btn.acc{background:var(--acc)}.btn.danger{background:var(--due)}
+.btn.block{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 12px;font-size:14px;cursor:pointer}
+.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.banner{background:var(--acc-soft);color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pos{color:var(--adv)}.neg{color:var(--due)}
+.sum-line{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}
+.sum-line.total{border-top:1px solid var(--line);margin-top:4px;padding-top:9px;font-weight:800;font-size:17px}
+.grp{font-size:13px;color:var(--muted);margin:12px 2px 2px;font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th,table.t td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}
+table.t th{color:var(--muted);font-weight:600;font-size:12px}
+table.t tr.clk{cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:18px 6px}
+/* sheet */
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:720px;max-height:90vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;z-index:41;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+#sheet h3{margin:0 0 12px}
+.f{display:block;margin-bottom:11px}.f>span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--input)}
+.f textarea{min-height:64px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
+#toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1D2A26;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:70;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+svg.chart text{font-size:17px;fill:var(--muted)}
+</style>
+</head>
+<body>
+<div id="lock">
+  <div class="logo">زكاة</div>
+  <h1>زكاتي</h1>
+  <p id="lockMsg"></p>
+  <div class="dots" id="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="pad" id="pad"></div>
+  <button class="linkbtn" id="restoreBtn" hidden>لديّ نسخة احتياطية — استعادة</button>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><h2 id="title">زكاتي</h2><div class="hb"><button data-act="settings">الإعدادات</button><button data-act="lock">قفل</button></div></header>
+  <main id="view"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="sheetBg" hidden></div>
+<div id="sheet" hidden></div>
+<div id="toast" hidden></div>
+<input type="file" id="fileIn" hidden>
+
+<script src="core.js"></script>
+<script src="store.js"></script>
+<script>
+'use strict';
+const Z = window.Zakat;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, dec) => { n = Number(n) || 0; const f = dec ?? (Math.abs(n % 1) > 0.004 ? 2 : 0); return n.toLocaleString('en-US', { minimumFractionDigits: f, maximumFractionDigits: f }); };
+const money = (n, dec) => `<span class="num">${fmt(n, dec)}</span>`;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const gDate = s => s ? new Date(s + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'بدون تاريخ';
+const hDate = s => s ? new Date(s + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+const dayName = s => new Date(s + 'T12:00:00Z').toLocaleDateString('ar-SA', { weekday: 'long', timeZone: 'UTC' });
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+
+let state = null;
+let tab = 'home';
+let ui = { year: null, payFilter: 'all', payView: 'list' };
+
+function blankState() { return { version: 1, settings: { rate: 0.025, usdRate: 3.75, lastBackup: null }, years: [], payments: [], loans: [], manualDues: [] }; }
+function normalize(s) {
+  const b = blankState();
+  s = Object.assign(b, s || {});
+  s.settings = Object.assign(blankState().settings, s.settings || {});
+  for (const k of ['years', 'payments', 'loans', 'manualDues']) if (!Array.isArray(s[k])) s[k] = [];
+  return s;
+}
+async function persist(msg) {
+  try { await Store.save(state); } catch (e) { toast('تعذر الحفظ: ' + e.message); return; }
+  render(); if (msg) toast(msg);
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); }
+
+/* ---------- theme ---------- */
+function applyTheme() { const t = Store.pref('theme') || 'auto'; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
+applyTheme();
+
+/* ---------- lock screen ---------- */
+const lock = { mode: 'unlock', pin: '', first: '', busy: false, pendingRestore: null };
+function lockInit() {
+  lock.pin = ''; lock.first = '';
+  if (lock.pendingRestore) { lock.mode = 'restore'; }
+  else lock.mode = Store.hasData() ? 'unlock' : 'create';
+  $('#restoreBtn').hidden = lock.mode !== 'create';
+  $('#lockMsg').textContent = { unlock: 'أدخل الرمز السري', create: 'أنشئ رمزاً سرياً من 6 أرقام', restore: 'أدخل الرمز السري للنسخة الاحتياطية' }[lock.mode];
+  drawDots();
+  $('#lock').hidden = false; $('#app').hidden = true;
+}
+function drawDots() { [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i < lock.pin.length)); }
+function buildPad() {
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+  $('#pad').innerHTML = keys.map(k => k === '' ? '<span></span>' : `<button class="${k === '⌫' ? 'ghost' : ''}" data-k="${k}">${k}</button>`).join('');
+  $('#pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pinKey(b.dataset.k); });
+  document.addEventListener('keydown', e => { if ($('#lock').hidden) return; if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('⌫'); });
+}
+function shake(msg) { $('#lockMsg').textContent = msg; const d = $('#dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); lock.pin = ''; drawDots(); }
+async function pinKey(k) {
+  if (lock.busy) return;
+  if (k === '⌫') { lock.pin = lock.pin.slice(0, -1); drawDots(); return; }
+  if (lock.pin.length >= 6) return;
+  lock.pin += k; drawDots();
+  if (lock.pin.length < 6) return;
+  lock.busy = true;
+  try {
+    if (lock.mode === 'create') {
+      if (!lock.first) { lock.first = lock.pin; lock.pin = ''; drawDots(); $('#lockMsg').textContent = 'أعد إدخال الرمز للتأكيد'; }
+      else if (lock.first !== lock.pin) { lock.first = ''; shake('الرمزان غير متطابقين، أعد المحاولة'); }
+      else { $('#lockMsg').textContent = 'جارٍ التجهيز…'; state = lock.restorePlain || blankState(); lock.restorePlain = null; await Store.create(lock.pin, state); enterApp(); }
+    } else if (lock.mode === 'unlock') {
+      $('#lockMsg').textContent = 'جارٍ الفتح…';
+      try { state = normalize(await Store.unlock(lock.pin)); enterApp(); }
+      catch (e) { shake(e.message === 'BAD_PIN' ? 'رمز غير صحيح' : 'تعذر قراءة البيانات (' + e.message + ')'); }
+    } else if (lock.mode === 'restore') {
+      try {
+        const s = normalize(await Store.readBackup(lock.pendingRestore, lock.pin));
+        await Store.create(lock.pin, s); state = s; lock.pendingRestore = null; enterApp(); toast('تمت الاستعادة');
+      } catch (e) { shake(e.message === 'BAD_PIN' ? 'رمز النسخة غير صحيح' : 'ملف غير صالح'); }
+    }
+  } finally { lock.busy = false; }
+}
+$('#restoreBtn').onclick = () => $('#restoreFile').click();
+$('#restoreFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const text = await f.text();
+  try { const o = JSON.parse(text); if (o.app !== 'zakati') throw 0;
+    if (o.plain) { lock.pendingRestore = null; lock.mode = 'create'; lock.restorePlain = normalize(o.state); $('#lockMsg').textContent = 'نسخة غير مشفّرة — أنشئ رمزاً سرياً لها'; return; }
+    lock.pendingRestore = text; lockInit();
+  } catch (_) { $('#lockMsg').textContent = 'هذا ليس ملف نسخة احتياطية من زكاتي'; }
+};
+function enterApp() { $('#lock').hidden = true; $('#app').hidden = false; lock.pin = ''; drawDots(); render(); }
+
+/* ---------- derived ---------- */
+const yearsSorted = () => state.years.slice().sort((a, b) => b.hijri - a.hijri);
+const getYear = h => state.years.find(y => y.hijri === h);
+const alloc = () => Z.allocate(Z.allDues(state), state.payments);
+function liveCalc(y) { return Z.computeBase(y.items, state.loans, y.dueDate); }
+function yearFigures(y) {
+  if (y.status === 'closed') return { base: y.base, due: y.due };
+  const c = liveCalc(y); return { base: c.base, due: Z.zakatOf(c.base, state.settings.rate), calc: c };
+}
+
+/* ---------- tabs ---------- */
+const ICONS = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  year: '<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  pay: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  loans: '<circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 7h5m-2.5-2.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  hist: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
+};
+const TABS = [['home', 'الرئيسية'], ['year', 'حصر السنة'], ['pay', 'الدفعات'], ['loans', 'القروض'], ['hist', 'السجل']];
+function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}</button>`).join(''); }
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); scrollTo(0, 0); } });
+
+function render() {
+  renderTabs();
+  $('#title').textContent = Object.fromEntries(TABS)[tab] || 'زكاتي';
+  $('#view').innerHTML = ({ home: vHome, year: vYear, pay: vPay, loans: vLoans, hist: vHist })[tab]();
+}
+
+/* ---------- home ---------- */
+function backupBanner() {
+  const lb = state.settings.lastBackup;
+  const hasData = state.years.length || state.payments.length;
+  if (!hasData) return '';
+  if (!lb || daysBetween(lb.slice(0, 10), today()) > 30) return `<div class="banner"><span>${lb ? 'مرّ أكثر من 30 يوماً على آخر نسخة احتياطية.' : 'لم تحفظ نسخة احتياطية بعد.'} بياناتك موجودة على هذا الجهاز فقط.</span><button class="btn acc" data-act="backup">نسخ احتياطي</button></div>`;
+  return '';
+}
+function vHome() {
+  if (!state.years.length && !state.payments.length) {
+    return `<div class="card"><h3>أهلاً بك في زكاتي</h3><p class="muted">ابدأ باستيراد سجلّك السابق (ملف الاستيراد المحوَّل من Excel)، أو ابدأ حصر هذه السنة مباشرة.</p>
+      <div class="btns"><button class="btn" data-act="importHistory">استيراد السجل السابق</button><button class="btn sec" data-act="restoreBackup">استعادة نسخة احتياطية</button><button class="btn sec" data-act="gotoYear">ابدأ الحصر</button></div></div>`;
+  }
+  const a = alloc();
+  const cls = a.advance > 0.004 ? 'adv' : a.outstanding > 0.004 ? 'due' : '';
+  const lbl = a.advance > 0.004 ? 'مدفوع مقدماً (يُخصم من الزكاة القادمة)' : a.outstanding > 0.004 ? 'متبقٍ عليك من الزكاة' : 'لا يوجد مستحق';
+  const val = a.advance > 0.004 ? a.advance : a.outstanding;
+  const nh = Z.nextDueHijri(today()), nd = Z.ramadanStart(nh), left = daysBetween(today(), nd);
+  const draft = getYear(nh);
+  const lastClosed = yearsSorted().find(y => y.status === 'closed');
+  let cur = '';
+  if (lastClosed) {
+    const r = a.rows.find(r => r.key === 'y' + lastClosed.hijri) || { amount: 0, paid: 0, remaining: 0 };
+    const pct = r.amount ? Math.min(100, r.paid / r.amount * 100) : 100;
+    cur = `<div class="card"><div class="row"><h3>زكاة ${lastClosed.hijri}هـ</h3><span class="chip closed">معتمدة</span></div>
+      <div class="grid2"><div class="stat"><div class="k">المستحق</div><div class="v">${money(r.amount, 2)}</div></div><div class="stat"><div class="k">المتبقي</div><div class="v ${r.remaining > 0.004 ? 'neg' : ''}">${money(r.remaining, 2)}</div></div></div>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="small muted" style="margin-top:4px">مسدَّد ${fmt(pct, 0)}% · الوعاء ${money(lastClosed.base)}</div></div>`;
+  }
+  const recent = state.payments.slice().sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 5);
+  return backupBanner() + `
+  <div class="card hero ${cls}"><div class="lbl">${lbl}</div><div class="big">${money(val, 2)} <span style="font-size:16px">ر.س</span></div>
+    <div class="sub">إجمالي المستحق ${money(a.totalDue, 0)} · إجمالي المدفوع ${money(a.totalPaid, 0)}</div></div>
+  <div class="card"><div class="row"><div><div class="small muted">الاستحقاق القادم</div><h3 style="margin:2px 0">1 رمضان ${nh}هـ</h3>
+    <div class="small muted">${dayName(nd)} ${gDate(nd)}</div></div><div style="text-align:center"><div style="font-size:30px;font-weight:800;color:var(--acc)" class="num">${left}</div><div class="small muted">يوماً</div></div></div>
+    <div style="margin-top:10px">${draft ? (draft.status === 'closed' ? '<span class="chip closed">تم اعتماد الحصر</span>' : `<button class="btn block" data-act="openYear" data-h="${nh}">متابعة حصر ${nh} (مسودة) — الزكاة التقديرية ${fmt(yearFigures(draft).due, 0)}</button>`) : `<button class="btn block ${left <= 14 ? 'acc' : 'sec'}" data-act="newYear" data-h="${nh}">ابدأ حصر ${nh}هـ</button>`}</div></div>
+  ${cur}
+  <div class="card"><div class="row"><h3>آخر الدفعات</h3><button class="btn" data-act="addPay">+ دفعة</button></div>
+    ${recent.length ? '<ul class="list">' + recent.map(payLi).join('') + '</ul>' : '<div class="empty">لا توجد دفعات</div>'}</div>`;
+}
+function payLi(p) { return `<li data-act="editPay" data-id="${esc(p.id)}"><div class="grow"><div class="t">${esc(p.recipient)}</div><div class="s">${gDate(p.date)}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="t">${money(p.amount)}</div></li>`; }
+
+/* ---------- year ---------- */
+function vYear() {
+  const ys = yearsSorted();
+  const nh = Z.nextDueHijri(today());
+  if (!ui.year || !getYear(ui.year)) ui.year = (getYear(nh) ? nh : ys[0]?.hijri) || null;
+  const chips = `<div class="chips">${getYear(nh) ? '' : `<button data-act="newYear" data-h="${nh}">+ ${nh}</button>`}${ys.map(y => `<button data-act="pickYear" data-h="${y.hijri}" class="${y.hijri === ui.year ? 'on' : ''}">${y.hijri}${y.status === 'draft' ? ' ✎' : ''}</button>`).join('')}</div>`;
+  if (!ui.year) return chips + `<div class="card empty">لا توجد سنوات بعد. اضغط "+ ${nh}" لبدء الحصر.</div>`;
+  const y = getYear(ui.year);
+  const closed = y.status === 'closed';
+  const c = liveCalc(y);
+  const rate = state.settings.rate;
+  const base = closed ? y.base : c.base, due = closed ? y.due : Z.zakatOf(c.base, rate);
+  const a = alloc(); const r = a.rows.find(r => r.key === 'y' + y.hijri);
+  const diff = closed && Math.abs(c.base - y.base) > 1 && y.items.length;
+  let h = chips + `<div class="card"><div class="row"><div><h3 style="margin:0">زكاة ${y.hijri}هـ</h3><div class="small muted">1 رمضان: ${dayName(y.dueDate)} ${gDate(y.dueDate)}</div></div><span class="chip ${y.status}">${closed ? 'معتمدة' : 'مسودة'}</span></div>
+    <div style="margin-top:10px">
+    ${!closed || !y.source ? `<div class="sum-line"><span>أموال تُزكّى</span>${money(c.zakatable)}</div><div class="sum-line"><span>يُخصم (ديون وأقساط)</span><span class="neg">− ${money(c.deducted)}</span></div>` : ''}
+    <div class="sum-line"><span>الوعاء</span><b>${money(base, 2)}</b></div>
+    <div class="sum-line total"><span>الزكاة ${fmt(rate * 100, 1)}%</span><span style="color:var(--acc)">${money(due, 2)}</span></div>
+    ${r ? `<div class="sum-line small"><span class="muted">المسدَّد منها</span>${money(r.paid, 2)}</div><div class="sum-line small"><span class="muted">المتبقي</span><span class="${r.remaining > 0.004 ? 'neg' : ''}">${money(r.remaining, 2)}</span></div>` : ''}
+    ${!closed ? `<div class="hint" style="margin-top:6px">الرصيد المدفوع مقدماً يُخصم تلقائياً بعد الاعتماد.${a.advance > 0.004 ? ` لديك الآن ${money(a.advance, 2)} مقدماً.` : ''}</div>` : ''}
+    ${c.separate ? `<div class="hint">بنود بحول مستقل (خارج الوعاء): ${money(c.separate)} — سجّل زكاتها من الإعدادات ← مستحقات مستقلة.</div>` : ''}
+    ${diff ? `<div class="hint">الوعاء المعتمد مأخوذ من ملف Excel كما هو (${money(y.base)}). مجموع البنود أدناه ${money(c.base)}.</div>` : ''}
+    ${y.note ? `<div class="hint">ملاحظة: ${esc(y.note)}</div>` : ''}
+    </div>
+    <div class="btns" style="margin-top:8px">${closed
+      ? `<button class="btn sec" data-act="reopenYear">فتح للتعديل</button>`
+      : `<button class="btn sec" data-act="importTharwati">استيراد من ثروتي</button><button class="btn sec" data-act="carryOver">ترحيل بنود سنة سابقة</button><button class="btn sec" data-act="addItem">+ بند</button><button class="btn" data-act="closeYear">اعتماد السنة</button>`}</div></div>`;
+  const groups = [['zakatable', 'تُزكّى'], ['deduct', 'تُخصم من الوعاء'], ['separate', 'حول مستقل'], ['exempt', 'معفاة (للعلم)']];
+  const lines = c.lines;
+  let body = '';
+  for (const [st, label] of groups) {
+    const its = lines.filter(l => !l.loan && (l.ref.status || 'zakatable') === st);
+    if (!its.length) continue;
+    const tot = its.reduce((s, l) => s + (l.effect === 'none' ? 0 : l.value), 0);
+    body += `<div class="grp row"><span>${label}</span><span class="num">${fmt(tot)}</span></div><ul class="list">` + its.map(l => {
+      const it = l.ref;
+      return `<li data-act="editItem" data-id="${esc(it.id)}"><div class="grow"><div class="t">${esc(it.name)}</div><div class="s">${Z.KINDS[it.kind] || ''}${it.fx && it.fx != 1 ? ' · سعر ' + it.fx : ''}${it.kind === 'installment' && it.endMonth ? ' · ينتهي ' + it.endMonth : ''}${l.effect === 'none' ? ' · لا يُخصم هذا الشهر' : ''}${it.note ? ' · ' + esc(it.note) : ''}</div></div>
+        <div style="text-align:left"><div class="t">${money(l.value)}</div>${it.kind === 'sukuk' ? `<span class="chip ${it.status}">${it.status === 'exempt' ? 'مزكّى من المُصدِر' : 'يُزكّى'}</span>` : ''}</div></li>`;
+    }).join('') + '</ul>';
+  }
+  const ll = lines.filter(l => l.loan);
+  if (ll.length) {
+    body += `<div class="grp">القروض التي أقرضتها (من تبويب القروض)</div><ul class="list">` + ll.map(l => `<li data-act="gotoLoans"><div class="grow"><div class="t">${esc(l.name)}</div><div class="s">${l.effect === 'add' ? 'يدخل في الوعاء' : l.effect === 'exempt' ? 'ميؤوس منه — لا يُزكّى' : 'لا يدخل هذه السنة (بعد تاريخ الاستحقاق أو مسدَّد)'}</div></div><div class="t">${money(l.value)}</div></li>`).join('') + '</ul>';
+  }
+  h += `<div class="card"><h3>البنود</h3>${body || '<div class="empty">لا توجد بنود. استورد من ثروتي أو أضف بنداً.</div>'}</div>`;
+  return h;
+}
+
+/* ---------- payments ---------- */
+function vPay() {
+  const a = alloc();
+  const pays = state.payments.slice().sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  const years = [...new Set(pays.map(p => p.date ? p.date.slice(0, 4) : 'قديم'))];
+  const f = ui.payFilter;
+  const shown = pays.filter(p => f === 'all' || (p.date ? p.date.slice(0, 4) : 'قديم') === f);
+  let h = `<div class="card"><div class="row"><div><div class="small muted">إجمالي المدفوع</div><h3 style="margin:0">${money(a.totalPaid, 0)} ر.س</h3></div><button class="btn" data-act="addPay">+ دفعة</button></div></div>
+  <div class="chips"><button data-act="payView" data-v="list" class="${ui.payView === 'list' ? 'on' : ''}">الدفعات</button><button data-act="payView" data-v="rec" class="${ui.payView === 'rec' ? 'on' : ''}">المستلمون</button><button data-act="payView" data-v="alloc" class="${ui.payView === 'alloc' ? 'on' : ''}">التوزيع على السنوات</button></div>`;
+  if (ui.payView === 'rec') {
+    const m = new Map();
+    for (const p of state.payments) { const k = (p.recipient || 'غير محدد').trim(); const o = m.get(k) || { n: 0, sum: 0, last: '' }; o.n++; o.sum += Z.num(p.amount); if ((p.date || '') > o.last) o.last = p.date || ''; m.set(k, o); }
+    const rows = [...m].sort((a, b) => b[1].sum - a[1].sum);
+    h += `<div class="card"><ul class="list">${rows.map(([k, o]) => `<li data-act="recFilter" data-r="${esc(k)}"><div class="grow"><div class="t">${esc(k)}</div><div class="s">${o.n} دفعة · آخرها ${o.last ? gDate(o.last) : '—'}</div></div><div class="t">${money(o.sum)}</div></li>`).join('')}</ul></div>`;
+    return h;
+  }
+  if (ui.payView === 'alloc') {
+    h += `<div class="card"><div class="hint">تُسدِّد كل دفعة أقدم زكاة غير مسدَّدة أولاً، والزائد يبقى رصيداً مقدماً.</div><table class="t"><tr><th>السنة</th><th>المستحق</th><th>المسدَّد</th><th>المتبقي</th></tr>${a.rows.slice().reverse().map(r => `<tr><td>${esc(r.label)}</td><td>${money(r.amount, 0)}</td><td>${money(r.paid, 0)}</td><td class="${r.remaining > 0.004 ? 'neg' : ''}">${money(r.remaining, 0)}</td></tr>`).join('')}
+    <tr><td><b>مقدماً</b></td><td></td><td></td><td class="pos"><b>${money(a.advance, 2)}</b></td></tr></table></div>`;
+    return h;
+  }
+  if (ui.recFilter) h += `<div class="banner"><span>دفعات: <b>${esc(ui.recFilter)}</b></span><span class="btns"><button class="btn sec" data-act="renameRec" data-r="${esc(ui.recFilter)}">إعادة تسمية / دمج</button><button class="btn sec" data-act="recFilter" data-r="">إلغاء</button></span></div>`;
+  h += `<div class="chips"><button data-act="payFilter" data-v="all" class="${f === 'all' ? 'on' : ''}">الكل</button>${years.map(y => `<button data-act="payFilter" data-v="${y}" class="${f === y ? 'on' : ''}">${y}</button>`).join('')}</div>`;
+  const list = shown.filter(p => !ui.recFilter || (p.recipient || 'غير محدد').trim() === ui.recFilter);
+  const sum = list.reduce((s, p) => s + Z.num(p.amount), 0);
+  h += `<div class="card"><div class="row small muted"><span>${list.length} دفعة</span><span>المجموع ${money(sum)}</span></div>${list.length ? '<ul class="list">' + list.map(payLi).join('') + '</ul>' : '<div class="empty">لا توجد دفعات</div>'}</div>`;
+  return h;
+}
+
+/* ---------- loans ---------- */
+function vLoans() {
+  const ls = state.loans.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const exp = ls.filter(l => l.status === 'expected').reduce((s, l) => s + Math.max(0, Z.num(l.amount) - Z.num(l.repaid)), 0);
+  return `<div class="card"><div class="row"><div><div class="small muted">قروض متوقع سدادها (تُزكّى)</div><h3 style="margin:0">${money(exp)} ر.س</h3></div><button class="btn" data-act="addLoan">+ قرض</button></div>
+    <div class="hint" style="margin-top:8px">القرض المتوقع سداده يدخل في وعاء الزكاة كرصيد نقدي من أول 1 رمضان بعد تاريخه. القرض الميؤوس من سداده لا يُزكّى.</div></div>
+    <div class="card">${ls.length ? '<ul class="list">' + ls.map(l => { const out = Math.max(0, Z.num(l.amount) - Z.num(l.repaid)); return `<li data-act="editLoan" data-id="${esc(l.id)}"><div class="grow"><div class="t">${esc(l.borrower)}</div><div class="s">${l.date ? gDate(l.date) : 'بدون تاريخ'}${Z.num(l.repaid) ? ' · سُدِّد ' + fmt(l.repaid) : ''}${l.note ? ' · ' + esc(l.note) : ''}</div></div><div style="text-align:left"><div class="t">${money(out)}</div><span class="chip ${l.status}">${l.status === 'hopeless' ? 'ميؤوس منه' : 'متوقع سداده'}</span></div></li>`; }).join('') + '</ul>' : '<div class="empty">لا توجد قروض</div>'}</div>`;
+}
+
+/* ---------- history ---------- */
+function vHist() {
+  const a = alloc();
+  const ys = yearsSorted();
+  if (!ys.length) return '<div class="card empty">لا يوجد سجل بعد.</div>';
+  const rows = a.rows.filter(r => r.key[0] === 'y').slice(-15);
+  const W = 680, H = 200, pad = 26, bw = (W - pad) / Math.max(rows.length, 1);
+  const max = Math.max(...rows.map(r => r.amount), 1);
+  const bars = rows.map((r, i) => { const x = pad + i * bw; const hd = r.amount / max * (H - 40), hp = r.paid / max * (H - 40);
+    return `<rect x="${x + bw * .12}" y="${H - 20 - hd}" width="${bw * .36}" height="${hd}" rx="2" fill="var(--acc)"/><rect x="${x + bw * .52}" y="${H - 20 - hp}" width="${bw * .36}" height="${hp}" rx="2" fill="var(--pri2)"/><text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${r.label.replace(/\D/g, '').slice(-2)}</text>`; }).join('');
+  const chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr"><text x="0" y="12">${fmt(max, 0)}</text><line x1="${pad}" x2="${W}" y1="${H - 20}" y2="${H - 20}" stroke="var(--line)"/>${bars}</svg>
+    <div class="small muted"><span style="color:var(--acc)">■</span> المستحق &nbsp; <span style="color:var(--pri2)">■</span> المسدَّد · آخر ${rows.length} سنة (الأرقام آخر خانتين من السنة الهجرية)</div>`;
+  const tbl = `<table class="t"><tr><th>السنة</th><th>الوعاء</th><th>الزكاة</th><th>المتبقي</th></tr>${ys.map(y => { const f = yearFigures(y); const r = a.rows.find(r => r.key === 'y' + y.hijri);
+    return `<tr class="clk" data-act="openYear" data-h="${y.hijri}"><td>${y.hijri}<div class="small muted">${y.dueDate.slice(0, 4)}</div></td><td>${money(f.base, 0)}</td><td>${money(f.due, 0)}${y.status === 'draft' ? ' <span class="chip draft">مسودة</span>' : ''}</td><td class="${r && r.remaining > 0.004 ? 'neg' : ''}">${r ? money(r.remaining, 0) : '—'}</td></tr>`; }).join('')}
+    <tr><td><b>المجموع</b></td><td></td><td><b>${money(a.totalDue, 0)}</b></td><td></td></tr></table>`;
+  return `<div class="card"><h3>المستحق والمسدَّد</h3>${chart}</div><div class="card"><div class="grid2"><div class="stat"><div class="k">إجمالي الزكاة المستحقة</div><div class="v">${money(a.totalDue, 0)}</div></div><div class="stat"><div class="k">إجمالي المدفوع</div><div class="v">${money(a.totalPaid, 0)}</div></div></div></div><div class="card"><h3>كل السنوات</h3>${tbl}</div>`;
+}
+
+/* ---------- sheet (forms) ---------- */
+let sheetSubmit = null;
+function openSheet(title, inner, onSubmit, extraBtns = '') {
+  sheetSubmit = onSubmit;
+  $('#sheet').innerHTML = `<form id="sf"><h3>${title}</h3>${inner}<div class="btns" style="margin-top:6px">${onSubmit ? '<button class="btn" type="submit">حفظ</button>' : ''}<button class="btn sec" type="button" data-act="closeSheet">إغلاق</button>${extraBtns}</div></form>`;
+  $('#sheet').hidden = false; $('#sheetBg').hidden = false;
+  $('#sf').onsubmit = async e => { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target)); const ok = await sheetSubmit(fd); if (ok !== false) closeSheet(); };
+  const first = $('#sheet input:not([type=hidden])'); if (first && matchMedia('(pointer:fine)').matches) first.focus();
+}
+function closeSheet() { $('#sheet').hidden = true; $('#sheetBg').hidden = true; sheetSubmit = null; }
+$('#sheetBg').onclick = closeSheet;
+const fld = (label, html, hint) => `<label class="f"><span>${label}</span>${html}</label>${hint ? `<div class="hint">${hint}</div>` : ''}`;
+const inp = (name, val, attrs = '') => `<input name="${name}" value="${esc(val ?? '')}" ${attrs}>`;
+const sel = (name, opts, val) => `<select name="${name}">${Object.entries(opts).map(([k, v]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+const amt = v => { const n = parseFloat(String(v).replace(/[,٬\s]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))); return isFinite(n) ? n : NaN; };
+
+function paySheet(p) {
+  const isNew = !p; p = p || { id: Z.uid(), date: today(), amount: '', recipient: '', note: '' };
+  const recips = [...new Set(state.payments.map(x => x.recipient).filter(Boolean))];
+  openSheet(isNew ? 'دفعة زكاة جديدة' : 'تعديل دفعة',
+    fld('المبلغ (ر.س)', inp('amount', p.amount, 'inputmode="decimal" required')) +
+    fld('المستلم', inp('recipient', p.recipient, 'list="recips" required autocomplete="off"') + `<datalist id="recips">${recips.map(r => `<option value="${esc(r)}">`).join('')}</datalist>`) +
+    fld('التاريخ', inp('date', p.date || '', 'type="date"'), p.date ? '' : 'دفعة قديمة بلا تاريخ') +
+    fld('ملاحظة', `<textarea name="note">${esc(p.note)}</textarea>`),
+    async fd => { const a = amt(fd.amount); if (!(a > 0)) { toast('أدخل مبلغاً صحيحاً'); return false; }
+      Object.assign(p, { amount: a, recipient: fd.recipient.trim(), date: fd.date || null, note: fd.note.trim() });
+      if (isNew) state.payments.push(p); await persist(isNew ? 'أُضيفت الدفعة' : 'حُفظت'); },
+    isNew ? '' : `<button class="btn danger" type="button" data-act="delPay" data-id="${esc(p.id)}">حذف</button>`);
+}
+function itemSheet(y, it) {
+  const isNew = !it; it = it || { id: Z.uid(), name: '', kind: 'cash', amount: '', status: 'zakatable', note: '', source: 'manual' };
+  openSheet(isNew ? 'بند جديد' : 'تعديل بند',
+    fld('الاسم', inp('name', it.name, 'required')) +
+    `<div class="grid2">${fld('النوع', sel('kind', Z.KINDS, it.kind))}${fld('الحالة', sel('status', Z.STATUSES, it.status))}</div>` +
+    `<div class="grid2">${fld('المبلغ', inp('amount', it.amount, 'inputmode="decimal"'))}${fld('سعر الصرف (1 للريال)', inp('fx', it.fx || (it.kind === 'foreign' ? state.settings.usdRate : 1), 'inputmode="decimal"'))}</div>` +
+    fld('ينتهي القسط في (للأقساط فقط)', inp('endMonth', it.endMonth || '', 'type="month"'), 'للقسط: يُخصم قسط شهر الاستحقاق فقط، ولا يُخصم إذا انتهى القرض قبل رمضان.') +
+    `<div class="hint">الصكوك: اختر "معفى" إذا أكّد المُصدِر أنها مزكّاة، واكتب ما قاله في الملاحظة.</div>` +
+    fld('ملاحظة', `<textarea name="note">${esc(it.note)}</textarea>`),
+    async fd => { const a = amt(fd.amount || 0); if (!isFinite(a)) { toast('مبلغ غير صحيح'); return false; }
+      Object.assign(it, { name: fd.name.trim(), kind: fd.kind, status: fd.status, amount: a, note: fd.note.trim() });
+      const fx = amt(fd.fx); if (fx > 0 && fx !== 1) it.fx = fx; else delete it.fx;
+      if (fd.endMonth) it.endMonth = fd.endMonth; else delete it.endMonth;
+      if (isNew) y.items.push(it); await persist('حُفظ'); },
+    isNew ? '' : `<button class="btn danger" type="button" data-act="delItem" data-id="${esc(it.id)}">حذف</button>`);
+}
+function loanSheet(l) {
+  const isNew = !l; l = l || { id: Z.uid(), borrower: '', amount: '', repaid: 0, date: today(), status: 'expected', note: '' };
+  openSheet(isNew ? 'قرض جديد' : 'تعديل قرض',
+    fld('المقترض', inp('borrower', l.borrower, 'required')) +
+    `<div class="grid2">${fld('مبلغ القرض', inp('amount', l.amount, 'inputmode="decimal" required'))}${fld('المسدَّد منه', inp('repaid', l.repaid || 0, 'inputmode="decimal"'))}</div>` +
+    fld('تاريخ القرض', inp('date', l.date || '', 'type="date"')) +
+    fld('الحالة', sel('status', { expected: 'قرض متوقع سداده — يُزكّى', hopeless: 'قرض ميؤوس من سداده — لا يُزكّى' }, l.status)) +
+    fld('ملاحظات', `<textarea name="note">${esc(l.note)}</textarea>`),
+    async fd => { const a = amt(fd.amount), r = amt(fd.repaid || 0); if (!(a > 0) || !isFinite(r)) { toast('أدخل مبالغ صحيحة'); return false; }
+      Object.assign(l, { borrower: fd.borrower.trim(), amount: a, repaid: r, date: fd.date || null, status: fd.status, note: fd.note.trim() });
+      if (isNew) state.loans.push(l); await persist('حُفظ'); },
+    isNew ? '' : `<button class="btn danger" type="button" data-act="delLoan" data-id="${esc(l.id)}">حذف</button>`);
+}
+function settingsSheet() {
+  const s = state.settings; const th = Store.pref('theme') || 'auto';
+  const md = state.manualDues.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  openSheet('الإعدادات',
+    `<div class="grid2">${fld('نسبة الزكاة %', inp('rate', s.rate * 100, 'inputmode="decimal"'))}${fld('سعر الدولار', inp('usdRate', s.usdRate, 'inputmode="decimal"'))}</div>` +
+    fld('المظهر', sel('theme', { auto: 'تلقائي', light: 'فاتح', dark: 'داكن' }, th)) +
+    `<div class="grp">مستحقات بحول مستقل</div><div class="hint">لبنود لها حول خاص (مثل مرابحة بتاريخ مختلف). تُضاف للمستحق الكلي وتُسدَّد من الدفعات.</div>
+     <ul class="list">${md.map(m => `<li data-act="editDue" data-id="${esc(m.id)}"><div class="grow"><div class="t">${esc(m.label)}</div><div class="s">${gDate(m.date)}</div></div><div class="t">${money(m.amount, 2)}</div></li>`).join('')}</ul>
+     <button class="btn sec" type="button" data-act="addDue">+ مستحق مستقل</button>
+     <div class="grp">البيانات</div>
+     <div class="btns"><button class="btn sec" type="button" data-act="backup">نسخة احتياطية مشفّرة</button><button class="btn sec" type="button" data-act="backupPlain">تصدير غير مشفّر</button><button class="btn sec" type="button" data-act="restoreBackup">استعادة نسخة</button><button class="btn sec" type="button" data-act="importHistory">استيراد السجل من Excel</button><button class="btn sec" type="button" data-act="changePin">تغيير الرمز السري</button><button class="btn danger" type="button" data-act="wipe">مسح كل البيانات</button></div>
+     <div class="hint" style="margin-top:8px">آخر نسخة احتياطية: ${s.lastBackup ? gDate(s.lastBackup.slice(0, 10)) : 'لا يوجد'}. البيانات محفوظة مشفّرة على هذا الجهاز فقط، ولا تُرسل لأي مكان.</div>`,
+    async fd => { const r = amt(fd.rate), u = amt(fd.usdRate); if (!(r > 0 && r < 100) || !(u > 0)) { toast('قيم غير صحيحة'); return false; }
+      s.rate = r / 100; s.usdRate = u; Store.pref('theme', fd.theme); applyTheme(); await persist('حُفظت الإعدادات'); });
+}
+function dueSheet(m) {
+  const isNew = !m; m = m || { id: Z.uid(), label: '', date: today(), amount: '' };
+  openSheet(isNew ? 'مستحق بحول مستقل' : 'تعديل مستحق',
+    fld('الوصف', inp('label', m.label, 'required placeholder="مثال: زكاة مرابحة سامي وشايع"')) + fld('تاريخ الحول', inp('date', m.date, 'type="date" required')) +
+    `<div class="grid2">${fld('الوعاء (اختياري)', inp('base', '', 'inputmode="decimal"'))}${fld('الزكاة المستحقة', inp('amount', m.amount, 'inputmode="decimal"'))}</div><div class="hint">إذا أدخلت الوعاء تُحسب الزكاة ${fmt(state.settings.rate * 100, 1)}% تلقائياً.</div>`,
+    async fd => { let a = amt(fd.amount); const b = amt(fd.base); if (b > 0) a = Z.zakatOf(b, state.settings.rate); if (!(a > 0)) { toast('أدخل المبلغ أو الوعاء'); return false; }
+      Object.assign(m, { label: fd.label.trim(), date: fd.date, amount: a }); if (isNew) state.manualDues.push(m); await persist('حُفظ'); },
+    isNew ? '' : `<button class="btn danger" type="button" data-act="delDue" data-id="${esc(m.id)}">حذف</button>`);
+}
+
+/* ---------- files ---------- */
+function pickFile(accept) { return new Promise(res => { const f = $('#fileIn'); f.accept = accept; f.value = ''; f.onchange = () => res(f.files[0] || null); f.click(); }); }
+function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+async function doBackup(encrypted) {
+  const txt = await Store.backupText(state, encrypted);
+  download(`زكاتي-نسخة-${today()}${encrypted ? '' : '-غير-مشفرة'}.json`, txt);
+  state.settings.lastBackup = new Date().toISOString(); await persist(encrypted ? 'حُفظت النسخة المشفّرة (تُفتح بنفس الرمز السري)' : 'تحذير: هذا الملف غير مشفّر');
+}
+
+/* ---------- actions ---------- */
+const ACT = {
+  closeSheet, lock: () => { Store.lock(); state = null; closeSheet(); lockInit(); },
+  settings: settingsSheet,
+  gotoYear: () => { tab = 'year'; render(); }, gotoLoans: () => { tab = 'loans'; render(); },
+  openYear: d => { ui.year = +d.h; tab = 'year'; render(); scrollTo(0, 0); },
+  pickYear: d => { ui.year = +d.h; render(); },
+  newYear: async d => { const h = +d.h; if (getYear(h)) return ACT.openYear(d); state.years.push({ hijri: h, dueDate: Z.ramadanStart(h), status: 'draft', base: 0, due: 0, items: [], note: '' }); ui.year = h; tab = 'year'; await persist('بدأ حصر ' + h); },
+  addItem: () => itemSheet(getYear(ui.year)),
+  editItem: d => { const y = getYear(ui.year); const it = y.items.find(i => i.id === d.id); if (y.status === 'closed') return toast('السنة معتمدة — افتحها للتعديل أولاً'); itemSheet(y, it); },
+  delItem: async d => { const y = getYear(ui.year); if (!confirm('حذف البند؟')) return; y.items = y.items.filter(i => i.id !== d.id); closeSheet(); await persist('حُذف'); },
+  importTharwati: async () => {
+    const f = await pickFile('.json,application/json'); if (!f) return;
+    let json; try { json = JSON.parse(await f.text()); } catch (e) { return toast('الملف ليس JSON صالحاً'); }
+    const y = getYear(ui.year);
+    const prev = y.items.filter(i => i.source === 'tharwati').length ? y.items : (yearsSorted().find(o => o.items.some(i => i.source === 'tharwati'))?.items || []);
+    let items; try { items = Z.fromTharwati(json, prev); } catch (e) { return toast(e.message); }
+    y.items = y.items.filter(i => i.source !== 'tharwati').concat(items);
+    y.tharwatiAsOf = json.asOf || today();
+    await persist(`استُورد ${items.length} بنداً من ثروتي (بتاريخ ${y.tharwatiAsOf})`);
+  },
+  carryOver: () => {
+    const y = getYear(ui.year);
+    const src = yearsSorted().filter(o => o.hijri < y.hijri && o.items.length);
+    if (!src.length) return toast('لا توجد سنة سابقة فيها بنود');
+    openSheet('ترحيل بنود من سنة سابقة', fld('من سنة', sel('from', Object.fromEntries(src.map(o => [o.hijri, o.hijri + 'هـ'])), String(src[0].hijri))) + '<div class="hint">تُنسخ البنود غير المستوردة من ثروتي، مع الحالة والملاحظة والمبلغ (عدّل المبالغ بعدها). البنود ذات المبلغ صفر والقروض لا تُنسخ.</div>',
+      async fd => { const from = getYear(+fd.from); const names = new Set(y.items.map(i => i.name));
+        const add = from.items.filter(i => i.source !== 'tharwati' && i.kind !== 'loan' && Z.num(i.amount) !== 0 && !names.has(i.name)).map(i => Object.assign({}, i, { id: Z.uid(), source: 'manual' }));
+        y.items.push(...add); await persist(`رُحِّل ${add.length} بنداً`); });
+  },
+  closeYear: async () => {
+    const y = getYear(ui.year); const c = liveCalc(y); const due = Z.zakatOf(c.base, state.settings.rate);
+    if (!y.items.length && !c.zakatable) return toast('لا توجد بنود');
+    if (today() < y.dueDate && !confirm(`تاريخ الاستحقاق (${gDate(y.dueDate)}) لم يحن بعد. هل تريد الاعتماد الآن بهذه الأرصدة؟`)) return;
+    if (!confirm(`اعتماد زكاة ${y.hijri}هـ:\nالوعاء ${fmt(c.base, 2)}\nالزكاة ${fmt(due, 2)} ر.س`)) return;
+    Object.assign(y, { status: 'closed', base: c.base, due, closedAt: new Date().toISOString(), loanSnapshot: c.lines.filter(l => l.loan).map(l => ({ name: l.name, value: l.value, effect: l.effect })) });
+    delete y.source;
+    await persist('اعتُمدت السنة — يُنصح بحفظ نسخة احتياطية');
+  },
+  reopenYear: async () => { const y = getYear(ui.year); if (!confirm(`فتح زكاة ${y.hijri} للتعديل؟ سيُعاد حساب الوعاء من البنود عند الاعتماد مرة أخرى${y.source === 'excel' ? '، وقد يختلف عن رقم ملف Excel' : ''}.`)) return; y.status = 'draft'; await persist('السنة مفتوحة للتعديل'); },
+  addPay: () => paySheet(), editPay: d => paySheet(state.payments.find(p => p.id === d.id)),
+  delPay: async d => { if (!confirm('حذف الدفعة؟')) return; state.payments = state.payments.filter(p => p.id !== d.id); closeSheet(); await persist('حُذفت'); },
+  payFilter: d => { ui.payFilter = d.v; render(); }, payView: d => { ui.payView = d.v; render(); },
+  recFilter: d => { ui.recFilter = d.r || null; ui.payView = 'list'; ui.payFilter = 'all'; render(); },
+  renameRec: async d => {
+    const old = d.r; const n = (prompt('الاسم الجديد للمستلم "' + old + '" (اكتب اسم مستلم موجود لدمجهما):', old) || '').trim();
+    if (!n || n === old) return;
+    let k = 0; for (const p of state.payments) if ((p.recipient || 'غير محدد').trim() === old) { p.recipient = n; k++; }
+    ui.recFilter = n; await persist('عُدّلت ' + k + ' دفعة');
+  },
+  addLoan: () => loanSheet(), editLoan: d => loanSheet(state.loans.find(l => l.id === d.id)),
+  delLoan: async d => { if (!confirm('حذف القرض؟')) return; state.loans = state.loans.filter(l => l.id !== d.id); closeSheet(); await persist('حُذف'); },
+  addDue: () => dueSheet(), editDue: d => dueSheet(state.manualDues.find(m => m.id === d.id)),
+  delDue: async d => { if (!confirm('حذف المستحق؟')) return; state.manualDues = state.manualDues.filter(m => m.id !== d.id); closeSheet(); await persist('حُذف'); },
+  backup: () => doBackup(true), backupPlain: () => { if (confirm('الملف غير المشفّر يمكن لأي أحد قراءته. متأكد؟')) doBackup(false); },
+  restoreBackup: async () => {
+    const f = await pickFile('.json,application/json'); if (!f) return;
+    const text = await f.text(); let s;
+    try { s = await Store.readBackup(text); } catch (e) {
+      if (e.message === 'BAD_PIN') { const pin = prompt('هذه النسخة مشفّرة برمز مختلف. أدخل رمزها:'); if (!pin) return; try { s = await Store.readBackup(text, pin); } catch (_) { return toast('رمز غير صحيح'); } }
+      else return toast('هذا ليس ملف نسخة احتياطية من زكاتي');
+    }
+    if (!confirm('استبدال كل البيانات الحالية بالنسخة الاحتياطية؟')) return;
+    state = normalize(s); closeSheet(); await persist('تمت الاستعادة');
+  },
+  importHistory: async () => {
+    const f = await pickFile('.json,application/json'); if (!f) return;
+    let d; try { d = JSON.parse(await f.text()); } catch (e) { return toast('ملف غير صالح'); }
+    if (d.format !== 'zakati-import') return toast('هذا ليس ملف استيراد السجل');
+    const exist = state.years.filter(y => y.source === 'excel').length;
+    if (exist && !confirm('يوجد سجل مستورد سابقاً. استبداله؟')) return;
+    const hs = new Set(d.years.map(y => y.hijri));
+    state.years = state.years.filter(y => !(y.source === 'excel' || (hs.has(y.hijri) && y.status === 'closed'))).concat(d.years.filter(y => !state.years.some(o => o.hijri === y.hijri && o.status === 'draft')));
+    state.payments = state.payments.filter(p => !String(p.id).startsWith('x')).concat(d.payments);
+    state.loans = state.loans.filter(l => !String(l.id).startsWith('x')).concat(d.loans || []);
+    closeSheet(); const a = alloc();
+    await persist(`استُورد ${d.years.length} سنة و${d.payments.length} دفعة — ${a.advance > 0 ? 'مقدماً ' + fmt(a.advance, 2) : 'متبقٍ ' + fmt(a.outstanding, 2)}`);
+  },
+  changePin: async () => {
+    const p1 = prompt('الرمز السري الجديد (6 أرقام):'); if (!p1) return; if (!/^\d{6}$/.test(p1)) return toast('يجب أن يكون 6 أرقام');
+    const p2 = prompt('أعد إدخال الرمز الجديد:'); if (p1 !== p2) return toast('غير متطابقين');
+    await Store.changePin(p1); toast('تم تغيير الرمز — النسخ الاحتياطية القديمة تُفتح برمزها القديم');
+  },
+  wipe: () => { if (prompt('سيُحذف كل شيء من هذا الجهاز. اكتب "حذف" للتأكيد') !== 'حذف') return; Store.wipe(); state = null; closeSheet(); lockInit(); },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || !ACT[el.dataset.act]) return;
+  e.preventDefault(); ACT[el.dataset.act](el.dataset);
+});
+
+buildPad(); lockInit();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
