@@ -207,7 +207,22 @@ $('#restoreFile').onchange = async e => {
     lock.pendingRestore = text; lockInit();
   } catch (_) { $('#lockMsg').textContent = 'هذا ليس ملف نسخة احتياطية من زكاتي'; }
 };
-function enterApp() { $('#lock').hidden = true; $('#app').hidden = false; lock.pin = ''; drawDots(); render(); }
+/* حماية التخزين: نطلب من المتصفح ألا يحذف بيانات التطبيق تلقائياً */
+let persistState = 'unknown';
+async function ensurePersist() {
+  try {
+    if (!navigator.storage || !navigator.storage.persisted) { persistState = 'unsupported'; return; }
+    persistState = (await navigator.storage.persisted()) || (await navigator.storage.persist()) ? 'on' : 'off';
+  } catch (e) { persistState = 'unsupported'; }
+}
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function persistLine() {
+  const inst = standalone() ? 'مثبّت كتطبيق على الشاشة الرئيسية ✓' : 'غير مثبّت على الشاشة الرئيسية — يُنصح بتثبيته (في Safari: مشاركة ← إضافة إلى الشاشة الرئيسية)';
+  const p = { on: 'التخزين الدائم: مفعّل ✓ — لن يحذف المتصفح البيانات تلقائياً', off: 'التخزين الدائم: لم يوافق المتصفح بعد — ثبّت التطبيق على الشاشة الرئيسية واحفظ نسخاً احتياطية', unsupported: 'التخزين الدائم: غير مدعوم في هذا المتصفح — اعتمد على النسخ الاحتياطية', unknown: 'التخزين الدائم: جارٍ التحقق…' }[persistState];
+  return `<div class="banner" style="display:block"><div>${p}</div><div class="small muted">${inst}</div></div>`;
+}
+
+function enterApp() { $('#lock').hidden = true; $('#app').hidden = false; lock.pin = ''; drawDots(); render(); ensurePersist(); }
 
 /* ---------- derived ---------- */
 const yearsSorted = () => state.years.slice().sort((a, b) => b.hijri - a.hijri);
@@ -445,7 +460,7 @@ function settingsSheet() {
   const s = state.settings; const th = Store.pref('theme') || 'auto';
   const md = state.manualDues.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   openSheet('الإعدادات',
-    `<div class="grid2">${fld('نسبة الزكاة %', inp('rate', s.rate * 100, 'inputmode="decimal"'))}${fld('سعر الدولار', inp('usdRate', s.usdRate, 'inputmode="decimal"'))}</div>` +
+    persistLine() + `<div class="grid2">${fld('نسبة الزكاة %', inp('rate', s.rate * 100, 'inputmode="decimal"'))}${fld('سعر الدولار', inp('usdRate', s.usdRate, 'inputmode="decimal"'))}</div>` +
     fld('المظهر', sel('theme', { auto: 'تلقائي', light: 'فاتح', dark: 'داكن' }, th)) +
     `<div class="grp">مستحقات بحول مستقل</div><div class="hint">لبنود لها حول خاص (مثل مرابحة بتاريخ مختلف). تُضاف للمستحق الكلي وتُسدَّد من الدفعات.</div>
      <ul class="list">${md.map(m => `<li data-act="editDue" data-id="${esc(m.id)}"><div class="grow"><div class="t">${esc(m.label)}</div><div class="s">${gDate(m.date)}</div></div><div class="t">${money(m.amount, 2)}</div></li>`).join('')}</ul>
